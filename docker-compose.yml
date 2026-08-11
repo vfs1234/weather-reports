@@ -1,0 +1,7 @@
+services:
+  yunhou:
+    build: .
+    container_name: yunhou-weather
+    restart: unless-stopped
+    ports:
+      - "3000:3000"

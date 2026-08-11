@@ -1,0 +1,8 @@
+node_modules
+.git
+.next
+.vinext
+dist
+.wrangler
+npm-debug.log*
+.DS_Store

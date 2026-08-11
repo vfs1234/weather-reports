@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
 
 :root {
   --ink: #12263a;
@@ -195,6 +196,7 @@ a { color: inherit; text-decoration: none; }
   box-shadow: 0 0 0 4px rgba(43, 182, 115, .12);
 }
 .status-dot.error { background: #e46565; box-shadow: 0 0 0 4px rgba(228, 101, 101, .12); }
+.forecast-dot { width: 7px; height: 7px; display: inline-block; border-radius: 50%; background: #f2a448; box-shadow: 0 0 0 4px rgba(242,164,72,.14); }
 
 .icon-button {
   width: 34px;
@@ -234,6 +236,59 @@ a { color: inherit; text-decoration: none; }
   gap: 18px;
   margin-bottom: 18px;
 }
+
+.point-explorer {
+  margin-bottom: 18px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--paper);
+  box-shadow: 0 4px 20px rgba(26, 60, 83, .05);
+}
+.explorer-main { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(330px, .7fr); min-height: 440px; }
+.interactive-map-shell { min-width: 0; min-height: 440px; position: relative; overflow: hidden; background: #dfe8e5; }
+.interactive-map { position: absolute; inset: 0; z-index: 1; cursor: crosshair; }
+.interactive-map .leaflet-control-attribution { padding: 3px 7px; border-radius: 7px 0 0 0; background: rgba(255,255,255,.76); color: #71818a; font-size: 9px; backdrop-filter: blur(8px); }
+.interactive-map .leaflet-control-attribution a { color: #47758a; }
+.interactive-map .leaflet-tile-pane { filter: saturate(.72) contrast(.95) brightness(1.03); }
+.map-loader { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; gap: 9px; color: #5f7280; background: #e6eeeb; font-size: 12px; }
+.map-zoom-controls { position: absolute; z-index: 5; top: 16px; left: 16px; overflow: hidden; display: flex; flex-direction: column; border: 1px solid rgba(25, 58, 75, .15); border-radius: 10px; background: rgba(255,255,255,.92); box-shadow: 0 8px 22px rgba(19, 58, 80, .15); backdrop-filter: blur(10px); }
+.map-zoom-controls button { width: 38px; height: 38px; display: grid; place-items: center; border: 0; background: transparent; cursor: pointer; }
+.map-zoom-controls button + button { border-top: 1px solid #dce6eb; }
+.map-zoom-controls button:hover { background: #edf5f7; }
+.map-reset, .map-tip { position: absolute; z-index: 5; border: 1px solid rgba(25, 58, 75, .15); background: rgba(255,255,255,.92); box-shadow: 0 7px 20px rgba(19, 58, 80, .12); backdrop-filter: blur(10px); }
+.map-reset { left: 16px; bottom: 18px; height: 36px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border-radius: 10px; color: #32647a; font-size: 11px; font-weight: 650; cursor: pointer; }
+.map-tip { top: 16px; left: 50%; transform: translateX(-50%); padding: 9px 12px; border-radius: 10px; color: #506976; font-size: 10px; white-space: nowrap; }
+.point-panel { min-width: 0; padding: 23px; border-left: 1px solid var(--line); background: linear-gradient(160deg, #fbfdfe, #f3f8fa); }
+.point-panel-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; }
+.point-panel-title h2 { margin: 0; font-size: 26px; letter-spacing: -.04em; }
+.point-panel-title span { display: block; margin-top: 6px; color: #7f8f9a; font-family: var(--font-geist-mono); font-size: 10px; }
+.point-verdict { margin: 20px 0 13px; padding: 15px; display: flex; align-items: center; gap: 12px; border: 1px solid #dce9d7; border-radius: 14px; background: #f2f9ef; }
+.point-verdict.rain { border-color: #c5e4ee; background: #eaf7fb; }
+.point-verdict > span { width: 45px; height: 45px; flex: none; display: grid; place-items: center; border-radius: 13px; color: #659441; background: #e4f2dc; }
+.point-verdict.rain > span { color: #107fa9; background: #d8f0f7; }
+.point-verdict small { display: block; color: #6f818e; font-size: 9px; }
+.point-verdict strong { display: block; margin: 3px 0; font-size: 16px; }
+.point-verdict p { margin: 0; color: #607480; font-size: 10px; line-height: 1.45; }
+.point-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.point-stats > div { min-width: 0; padding: 11px; display: grid; grid-template-columns: 19px 1fr; align-items: center; gap: 3px 6px; border: 1px solid #e1e9ee; border-radius: 11px; background: rgba(255,255,255,.77); color: #4f8298; }
+.point-stats span { color: #788995; font-size: 9px; }
+.point-stats strong { grid-column: 2; overflow: hidden; color: var(--ink); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.model-note { margin-top: 12px; padding-top: 12px; display: flex; align-items: flex-start; gap: 6px; border-top: 1px solid #dde7ec; color: #71838f; font-size: 9px; line-height: 1.45; }
+.point-loading, .point-error { min-height: 250px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #71838f; font-size: 11px; text-align: center; }
+.point-error { color: #a15750; }
+.chart-section { padding: 21px 23px 15px; border-top: 1px solid var(--line); }
+.chart-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 4px; }
+.chart-heading h2 { margin: 0; font-size: 19px; letter-spacing: -.03em; }
+.chart-heading > p { margin: 0; color: #81919c; font-size: 10px; }
+.forecast-chart-wrap { position: relative; min-width: 0; }
+.forecast-chart-wrap canvas { width: 100%; display: block; touch-action: pan-y; cursor: crosshair; }
+.chart-legend { min-height: 26px; display: flex; align-items: center; gap: 13px; color: #71818d; font-size: 9px; }
+.chart-legend > span { display: inline-flex; align-items: center; gap: 5px; }
+.chart-legend > strong { margin-left: auto; color: #31566a; font-family: var(--font-geist-mono); font-size: 9px; }
+.legend-line { width: 15px; height: 2px; border-radius: 2px; background: #ef8845; }
+.legend-bar { width: 8px; height: 9px; border-radius: 2px 2px 0 0; background: #25a9d8; }
+.chart-skeleton { height: 300px; border-radius: 12px; background: linear-gradient(90deg, #eef3f5, #f8fafb, #eef3f5); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
 
 .rain-card, .current-card, .map-card, .forecast-section, .data-note {
   border: 1px solid var(--line);
@@ -323,6 +378,7 @@ a { color: inherit; text-decoration: none; }
 
 .layer-switch { display: flex; padding: 3px; border-radius: 10px; background: #eaf0f3; }
 .layer-switch button { min-width: 60px; padding: 7px 12px; border: 0; border-radius: 8px; color: #6e7d89; background: transparent; font-size: 12px; cursor: pointer; }
+.layer-switch.wide button { min-width: 74px; }
 .layer-switch button.active { color: var(--ink); background: white; box-shadow: 0 2px 7px rgba(39, 66, 84, .11); font-weight: 680; }
 
 .secondary-button {
@@ -375,6 +431,8 @@ a { color: inherit; text-decoration: none; }
 .timeline-labels { margin-top: 6px; display: flex; justify-content: space-between; color: #8795a0; font-family: var(--font-geist-mono); font-size: 9px; }
 .timeline-labels strong { color: var(--blue-deep); }
 .frame-count { color: var(--ink-soft); font-family: var(--font-geist-mono); font-size: 10px; }
+.forecast-run-note { padding: 9px 20px; display: flex; align-items: center; justify-content: center; gap: 6px; border-top: 1px solid #e3ebef; color: #738590; background: #fbfcfd; font-family: var(--font-geist-mono); font-size: 9px; }
+.compact-overview { margin-top: 18px; }
 
 .forecast-section { padding: 24px; margin-bottom: 18px; }
 .section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 19px; }
@@ -425,6 +483,8 @@ footer p { margin: 0; }
 @keyframes shimmer { to { background-position: -200% 0; } }
 
 @media (max-width: 900px) {
+  .explorer-main { grid-template-columns: 1fr; }
+  .point-panel { border-top: 1px solid var(--line); border-left: 0; }
   .overview-grid { grid-template-columns: 1fr; }
   .forecast-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .forecast-day:nth-child(n + 5) { grid-column: span 1; }
@@ -440,10 +500,17 @@ footer p { margin: 0; }
   .location-search { width: 100%; order: 3; }
   .page-shell { padding-top: 27px; }
   .location-row { align-items: flex-start; }
+  .location-row h1 { font-size: 35px; line-height: 1.08; }
   .updated-at { max-width: 50%; flex-wrap: wrap; }
   .warning-banner { align-items: flex-start; }
   .warning-time { display: none; }
   .rain-card, .current-card { padding: 19px; }
+  .interactive-map-shell { min-height: 385px; }
+  .map-tip { top: auto; right: 16px; bottom: 18px; left: auto; transform: none; }
+  .point-panel { padding: 19px; }
+  .chart-section { padding: 18px 10px 8px; }
+  .chart-heading { padding: 0 9px; }
+  .chart-heading > p, .chart-legend > strong { display: none; }
   .rain-card-bottom { grid-template-columns: 1fr 1fr; }
   .rain-card-bottom > svg { display: none; }
   .current-main { align-items: center; }
@@ -451,6 +518,9 @@ footer p { margin: 0; }
   .metrics-grid { grid-template-columns: 1fr; }
   .map-header { align-items: flex-start; flex-direction: column; padding: 19px; }
   .map-actions { width: 100%; justify-content: space-between; }
+  .layer-switch.wide { width: 100%; overflow-x: auto; }
+  .layer-switch.wide button { min-width: 80px; flex: 1; }
+  .map-actions .secondary-button { display: none; }
   .map-viewport, .map-viewport img { min-height: 310px; height: 310px; }
   .map-time { top: auto; right: auto; left: 16px; bottom: 16px; }
   .source-link { display: none; }

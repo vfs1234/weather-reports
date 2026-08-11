@@ -11,7 +11,10 @@ test("ships the Yunhou product surface without starter preview markers", async (
 
   assert.match(page, /云候/);
   assert.match(page, /今日降雨判断/);
-  assert.match(page, /FY-4C 云图/);
+  assert.match(page, /地图点选与48小时预报/);
+  assert.match(page, /模式云图 · 未来 48h/);
+  assert.match(page, /InteractiveMap/);
+  assert.match(page, /ForecastChart/);
   assert.match(layout, /官方云图与降雨判断/);
   assert.match(packageJson, /"name": "yunhou-weather"/);
   assert.doesNotMatch(`${page}${layout}`, /codex-preview|SkeletonPreview|Starter Project/);
