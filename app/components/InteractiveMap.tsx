@@ -1,14 +1,15 @@
 "use client";
 
-import { Crosshair, LoaderCircle, Minus, Plus } from "lucide-react";
+import { Cloud, Crosshair, Eye, EyeOff, LoaderCircle, Minus, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import type { CircleMarker, Map as LeafletMap } from "leaflet";
+import type { CircleMarker, ImageOverlay, Map as LeafletMap } from "leaflet";
 
 type Point = { latitude: number; longitude: number };
 
 type Props = {
   center: Point;
   onSelect: (point: Point) => void;
+  cloudOptions: Array<{ id: string; label: string; url: string; time: string }>;
 };
 
 const BEIJING_WGS84: Point = { latitude: 39.9042, longitude: 116.4074 };
@@ -59,12 +60,18 @@ function gcj02ToWgs84(point: Point): Point {
   };
 }
 
-export function InteractiveMap({ center, onSelect }: Props) {
+export function InteractiveMap({ center, onSelect, cloudOptions }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
   const markerRef = useRef<CircleMarker | null>(null);
+  const cloudOverlayRef = useRef<ImageOverlay | null>(null);
   const onSelectRef = useRef(onSelect);
   const [ready, setReady] = useState(false);
+  const [cloudVisible, setCloudVisible] = useState(true);
+  const [cloudOpacity, setCloudOpacity] = useState(.58);
+  const [selectedCloudId, setSelectedCloudId] = useState("live");
+
+  const selectedCloud = cloudOptions.find((option) => option.id === selectedCloudId) ?? cloudOptions[0];
 
   useEffect(() => {
     onSelectRef.current = onSelect;
@@ -84,6 +91,10 @@ export function InteractiveMap({ center, onSelect }: Props) {
         minZoom: 4,
         maxZoom: 15,
       }).setView([initial.latitude, initial.longitude], 8);
+
+      const cloudPane = map.createPane("cloudPane");
+      cloudPane.style.zIndex = "350";
+      cloudPane.style.pointerEvents = "none";
 
       L.tileLayer(
         "https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}",
@@ -144,6 +155,31 @@ export function InteractiveMap({ center, onSelect }: Props) {
   }, []);
 
   useEffect(() => {
+    if (!mapRef.current || !selectedCloud?.url) return;
+    let cancelled = false;
+    void import("leaflet").then((module) => {
+      if (cancelled || !mapRef.current) return;
+      cloudOverlayRef.current?.remove();
+      cloudOverlayRef.current = module.default.imageOverlay(
+        selectedCloud.url,
+        [[-5, 50], [60, 150]],
+        {
+          pane: "cloudPane",
+          opacity: cloudVisible ? cloudOpacity : 0,
+          crossOrigin: true,
+          interactive: false,
+        },
+      ).addTo(mapRef.current);
+    });
+    return () => { cancelled = true; };
+  }, [cloudOpacity, cloudVisible, selectedCloud?.url]);
+
+  useEffect(() => {
+    if (cloudOptions.some((option) => option.id === selectedCloudId)) return;
+    if (cloudOptions[0]) setSelectedCloudId(cloudOptions[0].id);
+  }, [cloudOptions, selectedCloudId]);
+
+  useEffect(() => {
     if (!mapRef.current || !markerRef.current) return;
     const next = wgs84ToGcj02(center);
     markerRef.current.setLatLng([next.latitude, next.longitude]);
@@ -174,6 +210,34 @@ export function InteractiveMap({ center, onSelect }: Props) {
       </div>
       <button className="map-reset" onClick={resetToBeijing}><Crosshair size={15} /> 回到北京</button>
       <div className="map-tip">点击地图任意位置 · 获取 48 小时预报</div>
+      <div className="cloud-map-controls">
+        <div className="cloud-control-row">
+          <span><Cloud size={15} /> 云图叠加</span>
+          <button onClick={() => setCloudVisible((visible) => !visible)} aria-label={cloudVisible ? "隐藏云图" : "显示云图"}>
+            {cloudVisible ? <Eye size={16} /> : <EyeOff size={16} />}
+          </button>
+        </div>
+        <select
+          value={selectedCloud?.id ?? ""}
+          onChange={(event) => setSelectedCloudId(event.target.value)}
+          disabled={!cloudOptions.length}
+          aria-label="选择云图时效"
+        >
+          {!cloudOptions.length && <option>正在获取云图</option>}
+          {cloudOptions.map((option) => <option value={option.id} key={option.id}>{option.label} · {option.time}</option>)}
+        </select>
+        <label>
+          <span>透明度</span>
+          <input
+            type="range"
+            min="20"
+            max="90"
+            value={Math.round(cloudOpacity * 100)}
+            onChange={(event) => setCloudOpacity(Number(event.target.value) / 100)}
+            disabled={!cloudVisible}
+          />
+        </label>
+      </div>
     </div>
   );
 }

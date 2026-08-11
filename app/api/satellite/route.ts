@@ -1,7 +1,7 @@
 const SOURCES = {
   satellite: "https://www.nmc.cn/publish/tianqishikuang/weixingyuntu/FY4C/index.html",
   radar: "https://www.nmc.cn/publish/radar/chinaall.html",
-  "forecast-cloud": "https://www.nmc.cn/publish/area/idl/11_um_bright_temperature.html",
+  "forecast-cloud": "https://www.nmc.cn/publish/area/idl/11_um_bright_temperature_0000.html",
 } as const;
 
 function decodeHtml(value: string) {

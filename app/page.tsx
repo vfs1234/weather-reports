@@ -83,7 +83,7 @@ const layerMeta: Record<Layer, { label: string; short: string; source: string; f
   "forecast-cloud": {
     label: "模式云图 · 未来 48h",
     short: "CMA 区域模式 FY-4A 红外亮温模拟",
-    source: "https://www.nmc.cn/publish/area/idl/11_um_bright_temperature.html",
+    source: "https://www.nmc.cn/publish/area/idl/11_um_bright_temperature_0000.html",
     forecast: true,
   },
   satellite: {
@@ -171,6 +171,24 @@ export default function Home() {
   const currentFrame = frames[frameIndex];
   const today = weather?.daily[0];
   const summary = useMemo(() => rainSummary(weather), [weather]);
+  const cloudOverlayOptions = useMemo(() => {
+    const options: Array<{ id: string; label: string; url: string; time: string }> = [];
+    const liveFrame = framesByLayer.satellite?.at(-1);
+    if (liveFrame) options.push({ id: "live", label: "FY-4C 实况", url: liveFrame.url, time: liveFrame.time });
+    const forecastFrames = framesByLayer["forecast-cloud"] ?? [];
+    for (const leadHour of [6, 12, 24, 48]) {
+      const forecastFrame = forecastFrames.find((frame) => frame.leadHour === leadHour);
+      if (forecastFrame) {
+        options.push({
+          id: `forecast-${leadHour}`,
+          label: `模式预测 +${leadHour}h`,
+          url: forecastFrame.url,
+          time: forecastFrame.time,
+        });
+      }
+    }
+    return options;
+  }, [framesByLayer]);
 
   const pointSummary = useMemo(() => {
     const points = pointForecast?.points ?? [];
@@ -202,20 +220,22 @@ export default function Home() {
     }
   }, []);
 
-  const loadFrames = useCallback(async (nextLayer: Layer) => {
-    setImageryLoading(true);
-    setImageryError("");
+  const loadFrames = useCallback(async (nextLayer: Layer, background = false) => {
+    if (!background) {
+      setImageryLoading(true);
+      setImageryError("");
+    }
     try {
       const response = await fetch(`/api/satellite?layer=${nextLayer}`);
       if (!response.ok) throw new Error("imagery unavailable");
       const payload = await response.json();
       const nextFrames: Frame[] = payload.frames;
       setFramesByLayer((current) => ({ ...current, [nextLayer]: nextFrames }));
-      setFrameIndex(layerMeta[nextLayer].forecast ? 0 : Math.max(0, nextFrames.length - 1));
+      if (!background) setFrameIndex(layerMeta[nextLayer].forecast ? 0 : Math.max(0, nextFrames.length - 1));
     } catch {
-      setImageryError("官方影像暂时没有返回，请稍后重试");
+      if (!background) setImageryError("官方影像暂时没有返回，请稍后重试");
     } finally {
-      setImageryLoading(false);
+      if (!background) setImageryLoading(false);
     }
   }, []);
 
@@ -259,6 +279,10 @@ export default function Home() {
   useEffect(() => {
     if (!framesByLayer[layer]) void loadFrames(layer);
   }, [framesByLayer, layer, loadFrames]);
+
+  useEffect(() => {
+    if (!framesByLayer.satellite) void loadFrames("satellite", true);
+  }, [framesByLayer.satellite, loadFrames]);
 
   useEffect(() => {
     if (!playing || frames.length < 2) return;
@@ -373,7 +397,7 @@ export default function Home() {
 
         <section className="point-explorer" aria-label="地图点选与48小时预报">
           <div className="explorer-main">
-            <InteractiveMap center={selectedPoint} onSelect={selectMapPoint} />
+            <InteractiveMap center={selectedPoint} onSelect={selectMapPoint} cloudOptions={cloudOverlayOptions} />
             <aside className="point-panel">
               <div className="point-panel-title">
                 <div>
